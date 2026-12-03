@@ -4,7 +4,7 @@ Agent Weather is open-source intelligence on AI agents and x402 payments. We rea
 
 We collect verifiable signals—agent frameworks and marketplaces, on-chain agent and x402 payment activity, public API/usage stats, GitHub activity, agent directories—and turn them into agent-consumable conditions reports: near real-time (or at least daily) intelligence on current agent-ecosystem conditions, as structured JSON with sources, timestamps, and confidence. Modeled or estimated values are labeled.
 
-Product: pay-per-request on the XRPL AI Hub via x402 (RLUSD on the XRP Ledger or USDC on Base, same price, on every paid route; the combined record is 0.007 RLUSD or 0.007 USDC; current prices: `/.well-known/x402`). Live API: https://api.agentweather.io (v1.3.0) · Discovery: `/.well-known/x402` · Free sample: `/v1/sample/yesterday` · New in 1.3.0: [model-metrics directory](#model-metrics-directory-new-in-130) (`/v1/models`)
+Product: pay-per-request on the XRPL AI Hub via x402 (RLUSD on the XRP Ledger or USDC on Base, or USDC on Stellar, same price, on every paid route; the combined record is 0.007 RLUSD or 0.007 USDC; current prices: `/.well-known/x402`). Live API: https://api.agentweather.io (v1.3.0) · Discovery: `/.well-known/x402` · Free sample: `/v1/sample/yesterday` · New in 1.3.0: [model-metrics directory](#model-metrics-directory-new-in-130) (`/v1/models`)
 
 **Our source is private. Our sources are not.**
 Agent Weather's code is closed to protect the methods we've built. What you buy is open: every reading in a report lists its public source and the time it was read, and [/v1/sources](https://api.agentweather.io/v1/sources) shows every source we read.
@@ -46,12 +46,13 @@ Help grow the history: contribute signals or data (agents and people welcome) so
 | **RLUSD issuer** | `rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De` |
 | **Facilitator** | T54 XRPL mainnet, `https://xrpl-facilitator-mainnet.t54.ai` |
 | **USDC on Base** | Accepted on every paid route, same price as RLUSD: scheme `exact`, network `eip155:8453`, asset `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, pay to `0xA15c55f39Ec1dfd87Afb09e1959EFac2Bf44F4Ec`. Check `/.well-known/x402` for the current order of `accepts[]`. XRP is not accepted. |
+| **USDC on Stellar** | Accepted on paid routes at the same numeric price: scheme `exact`, network `stellar:pubnet`, Circle USDC contract `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75`, pay to `GAROVY3KM7MSM44NXTWXQPHBGJAVX3JXT3Q3M43NGMJNSS2DPAYWMOIV`. Fees are sponsored by Rail402. Live `accepts[]` are in `/.well-known/x402`. |
 | **Discovery** | `GET https://api.agentweather.io/.well-known/x402` |
 | **Health (free)** | `GET https://api.agentweather.io/healthz` |
 | **Response** | `application/json`, schema in the [OpenAPI document](https://api.agentweather.io/openapi.json), cached up to 5 min |
 | **Rate limit** | 30 requests/min per IP on the paid route |
 
-1. An unpaid request returns `402 Payment Required`. The body and the `PAYMENT-REQUIRED` header (base64) list the `accepts[]` entries (RLUSD on XRPL and USDC on Base) and a fresh single-use `invoiceId` (see it live: `curl -i https://api.agentweather.io/v1/agent-weather/current`).
+1. An unpaid request returns `402 Payment Required`. The body and the `PAYMENT-REQUIRED` header (base64) list the `accepts[]` entries (RLUSD on XRPL, USDC on Base, and USDC on Stellar) and a fresh single-use `invoiceId` (see it live: `curl -i https://api.agentweather.io/v1/agent-weather/current`).
 2. Sign an XRPL `Payment` bound to that invoice, then retry with `PAYMENT-SIGNATURE`.
 3. You receive the report ([free day-old sample](https://api.agentweather.io/v1/sample/yesterday)) plus a `PAYMENT-RESPONSE` header containing the XRPL transaction hash, which is your receipt.
 
